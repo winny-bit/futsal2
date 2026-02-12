@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FUTSAL ULTIMATE MANAGER 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-green: #39ff14;
+            --neon-pink: #ff00ff;
+            --gold: #f1c40f;
+            --bg: #05080a;
+            --card: #111820;
+        }
+
+        body { font-family: 'Kanit', sans-serif; background: var(--bg); color: white; margin: 0; padding-bottom: 50px; }
+        
+        /* Navigation & Score */
+        .top-nav {
+            position: fixed; top: 0; width: 100%; background: rgba(0,0,0,0.9);
+            padding: 15px 0; display: flex; justify-content: space-around;
+            border-bottom: 2px solid var(--neon-blue); z-index: 1000;
+        }
+
+        .container { max-width: 1100px; margin: 100px auto 20px; padding: 20px; }
+        
+        .section-box { background: var(--card); padding: 30px; border-radius: 20px; margin-bottom: 30px; border: 1px solid #222; }
+        h2 { color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); text-transform: uppercase; }
+
+        /* กติกา Wiki */
+        .rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .rule-item { background: #0a0e14; padding: 15px; border-left: 4px solid var(--neon-pink); border-radius: 5px; }
+
+        /* ตลาดและทีม */
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+        
+        .player-card {
+            background: linear-gradient(180deg, #1a232e 0%, #0a0e14 100%);
+            border: 2px solid #333; border-radius: 15px; padding: 20px; text-align: center;
+            transition: 0.3s; position: relative;
+        }
+        .player-card.active { border-color: var(--neon-green); box-shadow: 0 0 15px var(--neon-green); }
+        .lvl-badge { position: absolute; top: 10px; right: 10px; background: var(--neon-pink); padding: 2px 8px; border-radius: 5px; font-size: 0.8rem; }
+
+        .btn {
+            border: none; padding: 10px 15px; border-radius: 5px; font-weight: bold; cursor: pointer;
+            margin: 5px; width: 90%; transition: 0.2s; font-family: 'Kanit';
+        }
+        .btn-buy { background: var(--neon-blue); color: #000; }
+        .btn-up { background: var(--gold); color: #000; }
+        .btn-select { background: var(--neon-green); color: #000; }
+        .btn:disabled { background: #444; color: #888; cursor: not-allowed; }
+
+        /* Quiz */
+        .quiz-box { background: #000; padding: 40px; border-radius: 20px; border: 2px dashed var(--neon-green); text-align: center; }
+        .opt-btn { background: transparent; border: 1px solid var(--neon-blue); color: white; padding: 10px; margin: 5px; width: 45%; cursor: pointer; border-radius: 10px; }
+        .opt-btn:hover { background: var(--neon-blue); color: black; }
+
+        .squad-info { background: var(--neon-pink); color: white; padding: 10px 20px; border-radius: 10px; display: inline-block; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div>XP: <span id="xp-display" style="color:var(--gold); font-size: 1.5rem;">500</span></div>
+    <div>SQUAD: <span id="squad-count" style="color:var(--neon-green); font-size: 1.5rem;">0</span>/5</div>
+</div>
+
+<div class="container">
+    <header style="text-align: center; margin-bottom: 50px;">
+        <h1 style="font-size: 3.5rem; margin: 0; letter-spacing: 5px;">FUTSAL <span style="color:var(--neon-pink)">PRO</span></h1>
+        <p>MANAGE • UPGRADE • CONQUER</p>
+    </header>
+
+    <section class="section-box">
+        <h2>📖 คลังกติกาและแท็กติก (Advanced Rules)</h2>
+        
+        <div class="rules-grid">
+            <div class="rule-item">
+                <b>⏱️ กติกา 4 วินาที:</b> ผู้เล่นต้องส่งบอลจากลูกเตะมุม, ลูกเตะเข้าข้าง หรือลูกเริ่มเล่นจากประตูภายใน 4 วินาที ไม่เช่นนั้นจะเสียสิทธิ์
+            </div>
+            <div class="rule-item">
+                <b>🛑 Stop Clock:</b> เวลาจะหยุดทันทีที่บอลออกนอกสนามหรือมีการทำฟาวล์ (แข่งขันครึ่งละ 20 นาที)
+            </div>
+            <div class="rule-item">
+                <b>📈 แผนการเล่น Diamond (1-2-1):</b> เป็นแผนยอดนิยมที่สุด! ใช้ Fixo 1 คน, Ala 2 คน และ Pivot 1 คน เพื่อความสมดุลทั้งรุกและรับ
+            </div>
+            <div class="rule-item">
+                <b>🚩 การฟาวล์รวม (Accumulated Fouls):</b> เมื่อฟาวล์ครั้งที่ 6 ในแต่ละครึ่ง คู่ต่อสู้จะได้เตะจุดโทษที่จุดที่สอง (ระยะ 10 เมตร) โดยไม่มีกำแพงกั้น
+            </div>
+        </div>
+        
+    </section>
+
+    <section class="section-box">
+        <h2>🏪 ตลาดนักเตะ & จัดทีม (Transfer & Squad)</h2>
+        <div class="squad-info">สมาชิกในทีม: <span id="squad-list">ยังไม่มีนักเตะในสนาม</span></div>
+        <div class="grid-4" id="market-grid">
+            </div>
+    </section>
+
+    <section class="section-box">
+        <div class="quiz-box" id="quiz-ui">
+            <h2 style="color:var(--neon-green)">🎯 MISSION: หาทุนทำทีม</h2>
+            <p id="q-text">คุณพร้อมรับภารกิจหรือไม่?</p>
+            <div id="q-options">
+                <button class="btn btn-select" onclick="startMission()">เริ่มภารกิจ (GET XP)</button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    let xp = 500;
+    let mySquad = []; // เก็บ ID นักเตะที่อยู่ในสนาม
+    let myPlayers = []; // เก็บ Object นักเตะที่ซื้อแล้วพร้อมเลเวล
+
+    const playerDB = [
+        { id: 1, name: "FALCAO", pos: "ALA", price: 400, basePower: 90, img: "👑" },
+        { id: 2, name: "RICARDINHO", pos: "ALA", price: 350, basePower: 88, img: "🪄" },
+        { id: 3, name: "HIGUITA", pos: "GK", price: 300, basePower: 85, img: "🧤" },
+        { id: 4, name: "FERRAO", pos: "PIVOT", price: 450, basePower: 92, img: "💣" },
+        { id: 5, name: "RODRIGO", pos: "FIXO", price: 300, basePower: 86, img: "🛡️" }
+    ];
+
+    const questions = [
+        { q: "ถ้าฟาวล์ครั้งที่ 6 ต้องเตะจุดโทษที่ระยะกี่เมตร?", a: ["6 เมตร", "10 เมตร", "12 เมตร"], c: 1 },
+        { q: "ผู้รักษาประตูสามารถถือบอลในแดนตัวเองได้ไม่เกินกี่วินาที?", a: ["4 วินาที", "6 วินาที", "ไม่จำกัด"], c: 0 },
+        { q: "ระบบ Power Play คือการให้ใครขึ้นมาบุก?", a: ["กองหลัง", "ผู้รักษาประตู", "โค้ช"], c: 1 }
+    ];
+
+    function renderMarket() {
+        const grid = document.getElementById("market-grid");
+        grid.innerHTML = "";
+        playerDB.forEach(p => {
+            const ownedData = myPlayers.find(item => item.id === p.id);
+            const isInSquad = mySquad.includes(p.id);
+            
+            grid.innerHTML += `
+                <div class="player-card ${isInSquad ? 'active' : ''}">
+                    ${ownedData ? `<div class="lvl-badge">LV. ${ownedData.level}</div>` : ''}
+                    <div style="font-size:3rem">${p.img}</div>
+                    <h3>${p.name}</h3>
+                    <p>Position: ${p.pos} | Power: ${ownedData ? p.basePower + (ownedData.level * 2) : p.basePower}</p>
+                    ${!ownedData 
+                        ? `<button class="btn btn-buy" onclick="buyPlayer(${p.id})">BUY (${p.price} XP)</button>`
+                        : `
+                          <button class="btn btn-up" onclick="upgradePlayer(${p.id})">UPGRADE (150 XP)</button>
+                          <button class="btn btn-select" onclick="toggleSquad(${p.id})">
+                            ${isInSquad ? 'ถอดออกจากทีม' : 'ส่งลงสนาม'}
+                          </button>
+                        `
+                    }
+                </div>
+            `;
+        });
+        updateHeader();
+    }
+
+    function buyPlayer(id) {
+        const p = playerDB.find(x => x.id === id);
+        if (xp >= p.price) {
+            xp -= p.price;
+            myPlayers.push({ id: p.id, level: 1 });
+            renderMarket();
+        } else {
+            alert("XP ไม่พอ! ไปทำภารกิจก่อน");
+        }
+    }
+
+    function upgradePlayer(id) {
+        if (xp >= 150) {
+            xp -= 150;
+            const p = myPlayers.find(x => x.id === id);
+            p.level++;
+            renderMarket();
+        } else {
+            alert("XP ไม่พออัปเกรด!");
+        }
+    }
+
+    function toggleSquad(id) {
+        const index = mySquad.indexOf(id);
+        if (index > -1) {
+            mySquad.splice(index, 1);
+        } else {
+            if (mySquad.length < 5) {
+                mySquad.push(id);
+            } else {
+                alert("ทีมเต็มแล้ว! ลงได้แค่ 5 คน");
+            }
+        }
+        renderMarket();
+        updateSquadText();
+    }
+
+    function updateSquadText() {
+        if (mySquad.length === 0) {
+            document.getElementById("squad-list").innerText = "ยังไม่มีนักเตะในสนาม";
+        } else {
+            const names = mySquad.map(sid => playerDB.find(p => p.id === sid).name);
+            document.getElementById("squad-list").innerText = names.join(", ");
+        }
+    }
+
+    function updateHeader() {
+        document.getElementById("xp-display").innerText = xp;
+        document.getElementById("squad-count").innerText = mySquad.length;
+    }
+
+    function startMission() {
+        let qIdx = 0;
+        const ask = () => {
+            if (qIdx >= questions.length) {
+                document.getElementById("quiz-ui").innerHTML = `<h2>ภารกิจสำเร็จ!</h2><button class="btn btn-select" onclick="location.reload()">รับภารกิจใหม่</button>`;
+                return;
+            }
+            const q = questions[qIdx];
+            document.getElementById("q-text").innerText = q.q;
+            const optArea = document.getElementById("q-options");
+            optArea.innerHTML = "";
+            q.a.forEach((ans, i) => {
+                const b = document.createElement("button");
+                b.className = "opt-btn";
+                b.innerText = ans;
+                b.onclick = () => {
+                    if (i === q.c) { xp += 200; alert("ถูก! +200 XP"); }
+                    else { alert("ผิด!"); }
+                    qIdx++;
+                    updateHeader();
+                    renderMarket();
+                    ask();
+                };
+                optArea.appendChild(b);
+            });
+        };
+        ask();
+    }
+
+    renderMarket();
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FUTSAL ULTIMATE MANAGER 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-green: #39ff14;
+            --neon-pink: #ff00ff;
+            --gold: #f1c40f;
+            --bg: #05080a;
+            --card: #111820;
+        }
+
+        body { font-family: 'Kanit', sans-serif; background: var(--bg); color: white; margin: 0; padding-bottom: 50px; }
+        
+        /* Navigation & Score */
+        .top-nav {
+            position: fixed; top: 0; width: 100%; background: rgba(0,0,0,0.9);
+            padding: 15px 0; display: flex; justify-content: space-around;
+            border-bottom: 2px solid var(--neon-blue); z-index: 1000;
+        }
+
+        .container { max-width: 1100px; margin: 100px auto 20px; padding: 20px; }
+        
+        .section-box { background: var(--card); padding: 30px; border-radius: 20px; margin-bottom: 30px; border: 1px solid #222; }
+        h2 { color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); text-transform: uppercase; }
+
+        /* กติกา Wiki */
+        .rules-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .rule-item { background: #0a0e14; padding: 15px; border-left: 4px solid var(--neon-pink); border-radius: 5px; }
+
+        /* ตลาดและทีม */
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+        
+        .player-card {
+            background: linear-gradient(180deg, #1a232e 0%, #0a0e14 100%);
+            border: 2px solid #333; border-radius: 15px; padding: 20px; text-align: center;
+            transition: 0.3s; position: relative;
+        }
+        .player-card.active { border-color: var(--neon-green); box-shadow: 0 0 15px var(--neon-green); }
+        .lvl-badge { position: absolute; top: 10px; right: 10px; background: var(--neon-pink); padding: 2px 8px; border-radius: 5px; font-size: 0.8rem; }
+
+        .btn {
+            border: none; padding: 10px 15px; border-radius: 5px; font-weight: bold; cursor: pointer;
+            margin: 5px; width: 90%; transition: 0.2s; font-family: 'Kanit';
+        }
+        .btn-buy { background: var(--neon-blue); color: #000; }
+        .btn-up { background: var(--gold); color: #000; }
+        .btn-select { background: var(--neon-green); color: #000; }
+        .btn:disabled { background: #444; color: #888; cursor: not-allowed; }
+
+        /* Quiz */
+        .quiz-box { background: #000; padding: 40px; border-radius: 20px; border: 2px dashed var(--neon-green); text-align: center; }
+        .opt-btn { background: transparent; border: 1px solid var(--neon-blue); color: white; padding: 10px; margin: 5px; width: 45%; cursor: pointer; border-radius: 10px; }
+        .opt-btn:hover { background: var(--neon-blue); color: black; }
+
+        .squad-info { background: var(--neon-pink); color: white; padding: 10px 20px; border-radius: 10px; display: inline-block; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="top-nav">
+    <div>XP: <span id="xp-display" style="color:var(--gold); font-size: 1.5rem;">500</span></div>
+    <div>SQUAD: <span id="squad-count" style="color:var(--neon-green); font-size: 1.5rem;">0</span>/5</div>
+</div>
+
+<div class="container">
+    <header style="text-align: center; margin-bottom: 50px;">
+        <h1 style="font-size: 3.5rem; margin: 0; letter-spacing: 5px;">FUTSAL <span style="color:var(--neon-pink)">PRO</span></h1>
+        <p>MANAGE • UPGRADE • CONQUER</p>
+    </header>
+
+    <section class="section-box">
+        <h2>📖 คลังกติกาและแท็กติก (Advanced Rules)</h2>
+        
+        <div class="rules-grid">
+            <div class="rule-item">
+                <b>⏱️ กติกา 4 วินาที:</b> ผู้เล่นต้องส่งบอลจากลูกเตะมุม, ลูกเตะเข้าข้าง หรือลูกเริ่มเล่นจากประตูภายใน 4 วินาที ไม่เช่นนั้นจะเสียสิทธิ์
+            </div>
+            <div class="rule-item">
+                <b>🛑 Stop Clock:</b> เวลาจะหยุดทันทีที่บอลออกนอกสนามหรือมีการทำฟาวล์ (แข่งขันครึ่งละ 20 นาที)
+            </div>
+            <div class="rule-item">
+                <b>📈 แผนการเล่น Diamond (1-2-1):</b> เป็นแผนยอดนิยมที่สุด! ใช้ Fixo 1 คน, Ala 2 คน และ Pivot 1 คน เพื่อความสมดุลทั้งรุกและรับ
+            </div>
+            <div class="rule-item">
+                <b>🚩 การฟาวล์รวม (Accumulated Fouls):</b> เมื่อฟาวล์ครั้งที่ 6 ในแต่ละครึ่ง คู่ต่อสู้จะได้เตะจุดโทษที่จุดที่สอง (ระยะ 10 เมตร) โดยไม่มีกำแพงกั้น
+            </div>
+        </div>
+        
+    </section>
+
+    <section class="section-box">
+        <h2>🏪 ตลาดนักเตะ & จัดทีม (Transfer & Squad)</h2>
+        <div class="squad-info">สมาชิกในทีม: <span id="squad-list">ยังไม่มีนักเตะในสนาม</span></div>
+        <div class="grid-4" id="market-grid">
+            </div>
+    </section>
+
+    <section class="section-box">
+        <div class="quiz-box" id="quiz-ui">
+            <h2 style="color:var(--neon-green)">🎯 MISSION: หาทุนทำทีม</h2>
+            <p id="q-text">คุณพร้อมรับภารกิจหรือไม่?</p>
+            <div id="q-options">
+                <button class="btn btn-select" onclick="startMission()">เริ่มภารกิจ (GET XP)</button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    let xp = 500;
+    let mySquad = []; // เก็บ ID นักเตะที่อยู่ในสนาม
+    let myPlayers = []; // เก็บ Object นักเตะที่ซื้อแล้วพร้อมเลเวล
+
+    const playerDB = [
+        { id: 1, name: "FALCAO", pos: "ALA", price: 400, basePower: 90, img: "👑" },
+        { id: 2, name: "RICARDINHO", pos: "ALA", price: 350, basePower: 88, img: "🪄" },
+        { id: 3, name: "HIGUITA", pos: "GK", price: 300, basePower: 85, img: "🧤" },
+        { id: 4, name: "FERRAO", pos: "PIVOT", price: 450, basePower: 92, img: "💣" },
+        { id: 5, name: "RODRIGO", pos: "FIXO", price: 300, basePower: 86, img: "🛡️" }
+    ];
+
+    const questions = [
+        { q: "ถ้าฟาวล์ครั้งที่ 6 ต้องเตะจุดโทษที่ระยะกี่เมตร?", a: ["6 เมตร", "10 เมตร", "12 เมตร"], c: 1 },
+        { q: "ผู้รักษาประตูสามารถถือบอลในแดนตัวเองได้ไม่เกินกี่วินาที?", a: ["4 วินาที", "6 วินาที", "ไม่จำกัด"], c: 0 },
+        { q: "ระบบ Power Play คือการให้ใครขึ้นมาบุก?", a: ["กองหลัง", "ผู้รักษาประตู", "โค้ช"], c: 1 }
+    ];
+
+    function renderMarket() {
+        const grid = document.getElementById("market-grid");
+        grid.innerHTML = "";
+        playerDB.forEach(p => {
+            const ownedData = myPlayers.find(item => item.id === p.id);
+            const isInSquad = mySquad.includes(p.id);
+            
+            grid.innerHTML += `
+                <div class="player-card ${isInSquad ? 'active' : ''}">
+                    ${ownedData ? `<div class="lvl-badge">LV. ${ownedData.level}</div>` : ''}
+                    <div style="font-size:3rem">${p.img}</div>
+                    <h3>${p.name}</h3>
+                    <p>Position: ${p.pos} | Power: ${ownedData ? p.basePower + (ownedData.level * 2) : p.basePower}</p>
+                    ${!ownedData 
+                        ? `<button class="btn btn-buy" onclick="buyPlayer(${p.id})">BUY (${p.price} XP)</button>`
+                        : `
+                          <button class="btn btn-up" onclick="upgradePlayer(${p.id})">UPGRADE (150 XP)</button>
+                          <button class="btn btn-select" onclick="toggleSquad(${p.id})">
+                            ${isInSquad ? 'ถอดออกจากทีม' : 'ส่งลงสนาม'}
+                          </button>
+                        `
+                    }
+                </div>
+            `;
+        });
+        updateHeader();
+    }
+
+    function buyPlayer(id) {
+        const p = playerDB.find(x => x.id === id);
+        if (xp >= p.price) {
+            xp -= p.price;
+            myPlayers.push({ id: p.id, level: 1 });
+            renderMarket();
+        } else {
+            alert("XP ไม่พอ! ไปทำภารกิจก่อน");
+        }
+    }
+
+    function upgradePlayer(id) {
+        if (xp >= 150) {
+            xp -= 150;
+            const p = myPlayers.find(x => x.id === id);
+            p.level++;
+            renderMarket();
+        } else {
+            alert("XP ไม่พออัปเกรด!");
+        }
+    }
+
+    function toggleSquad(id) {
+        const index = mySquad.indexOf(id);
+        if (index > -1) {
+            mySquad.splice(index, 1);
+        } else {
+            if (mySquad.length < 5) {
+                mySquad.push(id);
+            } else {
+                alert("ทีมเต็มแล้ว! ลงได้แค่ 5 คน");
+            }
+        }
+        renderMarket();
+        updateSquadText();
+    }
+
+    function updateSquadText() {
+        if (mySquad.length === 0) {
+            document.getElementById("squad-list").innerText = "ยังไม่มีนักเตะในสนาม";
+        } else {
+            const names = mySquad.map(sid => playerDB.find(p => p.id === sid).name);
+            document.getElementById("squad-list").innerText = names.join(", ");
+        }
+    }
+
+    function updateHeader() {
+        document.getElementById("xp-display").innerText = xp;
+        document.getElementById("squad-count").innerText = mySquad.length;
+    }
+
+    function startMission() {
+        let qIdx = 0;
+        const ask = () => {
+            if (qIdx >= questions.length) {
+                document.getElementById("quiz-ui").innerHTML = `<h2>ภารกิจสำเร็จ!</h2><button class="btn btn-select" onclick="location.reload()">รับภารกิจใหม่</button>`;
+                return;
+            }
+            const q = questions[qIdx];
+            document.getElementById("q-text").innerText = q.q;
+            const optArea = document.getElementById("q-options");
+            optArea.innerHTML = "";
+            q.a.forEach((ans, i) => {
+                const b = document.createElement("button");
+                b.className = "opt-btn";
+                b.innerText = ans;
+                b.onclick = () => {
+                    if (i === q.c) { xp += 200; alert("ถูก! +200 XP"); }
+                    else { alert("ผิด!"); }
+                    qIdx++;
+                    updateHeader();
+                    renderMarket();
+                    ask();
+                };
+                optArea.appendChild(b);
+            });
+        };
+        ask();
+    }
+
+    renderMarket();
+</script>
+
+</body>
+</html>
